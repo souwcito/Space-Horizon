@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACE HORIZON</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- UI Overlay Layer -->
+    <div id="ui-layer">
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen active">
+            <h1 class="glitch" data-text="SPACE HORIZON" data-i18n="title">SPACE HORIZON</h1>
+            <button id="btn-start" class="btn" data-i18n="btn-start">START GAME</button>
+            <button id="btn-hangar" class="btn" data-i18n="btn-hangar">HANGAR</button>
+            <button id="btn-options" class="btn" data-i18n="btn-options">OPTIONS</button>
+            <div class="version">v1.0.0</div>
+        </div>
+
+        <!-- Options Menu -->
+        <div id="options-menu" class="screen hidden">
+            <h2 data-i18n="options-title">OPTIONS</h2>
+            <div class="options-content" style="text-align: left; max-width: 400px; margin: 0 auto;">
+                <div class="option-group" style="margin-bottom: 20px;">
+                    <label data-i18n="language-label">Language / Idioma</label>
+                    <select id="select-language" style="width: 100%; padding: 10px; margin-top: 10px; background: #111; color: #fff; border: 2px solid #0ff; font-family: 'Press Start 2P', cursive;">
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                    </select>
+                </div>
+                <div class="option-group" style="margin-bottom: 20px;">
+                    <label data-i18n="music-vol-label">Music Volume</label>
+                    <input type="range" id="slider-music" min="0" max="100" value="50" style="width: 100%; margin-top: 10px;">
+                </div>
+                <div class="option-group" style="margin-bottom: 20px;">
+                    <label data-i18n="sfx-vol-label">SFX Volume</label>
+                    <input type="range" id="slider-sfx" min="0" max="100" value="50" style="width: 100%; margin-top: 10px;">
+                </div>
+            </div>
+            <button id="btn-reset-save" class="btn text-danger" style="display: block; margin: 20px auto; border-color: var(--danger-color); color: var(--danger-color);" data-i18n="btn-reset-save">RESET GAME DATA</button>
+            <button id="btn-back-options" class="btn" data-i18n="btn-back">BACK</button>
+        </div>
+
+        <!-- Hangar Menu -->
+        <div id="hangar-menu" class="screen hidden">
+            <h2 data-i18n="hangar-title">HANGAR</h2>
+            <div class="hangar-content">
+                <div class="ship-stats">
+                    <h3 data-i18n="ship-stats">SHIP STATS</h3>
+                    <p><span data-i18n="stat-hp">HP: </span><span id="h-hp">100</span></p>
+                    <p><span data-i18n="stat-shield">SHIELD: </span><span id="h-shield">50</span></p>
+                    <p><span data-i18n="stat-speed">SPEED: </span><span id="h-speed">10</span></p>
+                    <p><span data-i18n="stat-dmg">DAMAGE: </span><span id="h-dmg">10</span></p>
+                </div>
+                <div class="roulette-box">
+                    <h3 data-i18n="roulette-title">ROULETTE</h3>
+                    <p data-i18n="roulette-cost">Cost: 50 Pts</p>
+                    <div id="roulette-window" class="roulette-window">
+                        <div id="roulette-strip" class="roulette-strip">
+                            <div class="roulette-item">?</div>
+                        </div>
+                    </div>
+                    <button id="btn-spin" class="btn" data-i18n="btn-spin">SPIN</button>
+                    <div id="roulette-result"></div>
+                </div>
+            </div>
+            <button id="btn-back-menu" class="btn" data-i18n="btn-back">BACK</button>
+        </div>
+
+        <!-- In-Game HUD -->
+        <div id="hud" class="hidden">
+            <div class="top-bar">
+                <div class="stats-left">
+                    <div class="bar-container">
+                        <div class="bar-label">HP</div>
+                        <div class="bar-bg">
+                            <div id="hp-bar" class="bar-fill hp-fill"></div>
+                        </div>
+                        <div id="hp-text" class="bar-text">100/100</div>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-label">SH</div>
+                        <div class="bar-bg">
+                            <div id="shield-bar" class="bar-fill shield-fill"></div>
+                        </div>
+                        <div id="shield-text" class="bar-text">50/50</div>
+                    </div>
+                </div>
+                <div class="stats-center">
+                    <div class="level-info">LVL <span id="hud-level">1</span> | GALAXY <span id="hud-galaxy">1</span>
+                    </div>
+                    <div class="bar-container xp-container">
+                        <div class="bar-bg">
+                            <div id="xp-bar" class="bar-fill xp-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-right">
+                    <div class="score-display">SCORE: <span id="hud-score">0</span></div>
+                </div>
+            </div>
+            <div class="bottom-bar">
+                <div class="weapon-info">
+                    <div class="weapon-type">WEAPON [1]</div>
+                    <div id="hud-weapon-name">PISTOL</div>
+                    <div id="hud-ammo">∞/∞</div>
+                </div>
+                <div class="dash-info">
+                    DASH [SHIFT]
+                    <div class="bar-bg">
+                        <div id="dash-bar" class="bar-fill dash-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pause-menu" class="screen hidden">
+            <h2 data-i18n="paused-title">PAUSED</h2>
+            <button id="btn-resume" class="btn" data-i18n="btn-resume">RESUME</button>
+            <button id="btn-quit" class="btn" data-i18n="btn-quit">QUIT TO MENU</button>
+        </div>
+
+        <!-- Death Screen -->
+        <div id="death-menu" class="screen hidden">
+            <h2 class="text-danger" data-i18n="death-title">YOU DIED</h2>
+            <p><span data-i18n="score-label">Score: </span><span id="death-score">0</span></p>
+            <p><span data-i18n="galaxy-label">Galaxy Reached: </span><span id="death-galaxy">1</span></p>
+            <button id="btn-restart" class="btn" data-i18n="btn-restart">RESTART</button>
+            <button id="btn-menu-death" class="btn" data-i18n="btn-menu">MAIN MENU</button>
+        </div>
+    </div>
+
+    <!-- Main Game Script -->
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
